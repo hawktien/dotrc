@@ -1,8 +1,8 @@
 alias cp='cp -i'
 
-alias a='tmux a -t a'
+alias a='tmux attach-session -t "$(tmux list-sessions -F "#{session_name}" | head -n 1)"'
 
-alias b='tmux a -t b'
+alias b='tmux attach-session -t "$(tmux list-sessions -F "#{session_name}" | sed -n "2p")"'
 
 alias py='/usr/bin/python3'
 
