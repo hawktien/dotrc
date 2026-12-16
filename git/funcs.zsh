@@ -29,19 +29,30 @@ function gci() {
 # git push to paramete specified remote or all remotes
 
 function gh() {
+    local branch remote
 
-    branch=$(git branch --show-current 2>/dev/null)
-    if [ -z "$branch" ]; then
+    branch=$(git branch --show-current) || return 1
+
+    if [[ -z "$branch" ]]; then
         echo "Error: Not on any branch."
         return 1
     fi
+    # Use specified remotes, or all remotes.
+    if [[ $# -gt 0 ]]; then
+        for remote in "$@"; do
+            echo "git push $remote $branch"
+            git push "$remote" "$branch" || return $?
+        done
+        return 0
+    fi
 
-    git remote show |
     while IFS= read -r remote; do
         echo "git push $remote $branch"
-        git push $remote $branch
-    done
+        git push "$remote" "$branch" || return $?
+    done < <(git remote)
 }
+
+
 
 
 function gfr(){
