@@ -11,27 +11,6 @@ function grs(){
     done
 }
 
-# git pull from paramete specified remote or all remotes
-unalias gl
-function gl(){
-    branch=`git branch --show-current`
-    [ $? -ne 0 ] && return
-    if [ ! -z $1 ]
-        then
-            for remote in "$@"
-            do
-                iecho "git pull $remote $branch"
-                git pull $remote $branch
-            done
-            return
-    fi
-
-    git remote show |
-    while IFS= read -r remote; do
-        iecho "git pull $remote $branch"
-        git pull $remote $branch
-    done
-}
 
 function iecho() {
     echo "----------------------------------------"
@@ -109,3 +88,33 @@ function ggg(){
     ga && gci && gl && gh
 }
 
+
+
+# git pull from paramete specified remote or all remotes
+unalias gl
+function gl() {
+	local branch remote
+
+	branch=$(git branch --show-current) || return 1
+
+	if [[ -z "$branch" ]]; then
+		echo "Error: Not currently on a branch."
+		return 1
+	fi
+
+	# If remote names are provided, use them.
+	if [[ $# -gt 0 ]]; then
+		for remote in "$@"; do
+			iecho "git pull $remote $branch"
+			git pull "$remote" "$branch" || return $?
+		done
+		return 0
+	fi
+
+	# Otherwise, pull from all configured remotes.
+	while IFS= read -r remote; do
+		iecho "git pull $remote $branch"
+		git pull "$remote" "$branch" || return $?
+	done < <(git remote)
+
+}
