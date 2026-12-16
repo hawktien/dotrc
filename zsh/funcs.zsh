@@ -27,17 +27,34 @@ function h() {
     fi
 }
 
-function t(){
-    p1=$1
-    if [ -d $p1 ]
-    then
-        tree $p1 | more
-    elif [ -z "${1//[1-9]}" ]
-    then
-        tree -L $1 | more
-    else
-        tree -L 1 | more
+t() {
+    local dir="."
+    local level=""
+    local args=()
+    local level_args=()
+
+    for arg in "$@"; do
+        if [[ "$arg" =~ ^[1-9][0-9]*$ ]]; then
+            level="$arg"
+        elif [[ "$arg" == "0" ]]; then
+            echo "Error: Level must be greater than 0." >&2
+            return 1
+        elif [ -d "$arg" ]; then
+            dir="$arg"
+        else
+            args+=("$arg")
+        fi
+    done
+
+    if [ "$dir" = "." ] && [ -z "$level" ] && [ ${#args[@]} -eq 0 ]; then
+        level=1
     fi
+
+    if [ -n "$level" ]; then
+        level_args=(-L "$level")
+    fi
+
+    tree -C "${level_args[@]}" "${args[@]}" "$dir" | less -FRX
 }
 
 function sn(){
